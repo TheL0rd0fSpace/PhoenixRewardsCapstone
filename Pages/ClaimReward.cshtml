@@ -1,0 +1,133 @@
+@page
+@model PhoenixRewards.Pages.ClaimRewardModel
+@{
+    ViewData["Title"] = "Claim Reward";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9 checkout-page">
+        <div class="page-heading">
+            <p class="eyebrow">Checkout</p>
+            <h1 class="page-title">Claim a Reward</h1>
+        </div>
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        @if (Model.Customer is not null)
+        {
+            <section class="customer-summary-card mb-4" aria-labelledby="customer-heading">
+                <h2 id="customer-heading" class="h4">Customer</h2>
+                <p class="mb-1"><strong>@Model.Customer.FirstName @Model.Customer.LastName</strong></p>
+                <p>Current Eligible Balance: <strong>@Model.Customer.EligibleBalance.ToString("C")</strong></p>
+            </section>
+        }
+
+        @if (Model.Purchase is not null)
+        {
+            <section class="purchase-card mb-4" aria-labelledby="purchase-heading">
+                <h2 id="purchase-heading" class="h4">Transaction</h2>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle purchase-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Product</th>
+                                <th scope="col">Eligibility</th>
+                                <th scope="col" class="text-end">Quantity</th>
+                                <th scope="col" class="text-end">Unit Price</th>
+                                <th scope="col" class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Purchase.Items)
+                            {
+                                <tr>
+                                    <td>@item.ProductName</td>
+                                    <td>@(item.IsEligible ? "Eligible" : "Not eligible")</td>
+                                    <td class="text-end">@item.Quantity</td>
+                                    <td class="text-end">@item.UnitPrice.ToString("C")</td>
+                                    <td class="text-end">@item.LineTotal.ToString("C")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th scope="row" colspan="4">Eligible Purchase Subtotal</th>
+                                <td class="text-end">@Model.Purchase.EligibleAmount.ToString("C")</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" colspan="4">Total Purchase Amount</th>
+                                <td class="text-end">@Model.Purchase.TotalAmount.ToString("C")</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+
+            @if (Model.CanRedeemReward)
+            {
+                <div class="alert alert-success reward-eligibility" role="status">
+                    This customer can use one $15 reward. The eligible purchase subtotal meets the $15 minimum.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info reward-eligibility" role="status">
+                    <p class="mb-1">A reward cannot be used for this purchase:</p>
+                    <ul class="mb-0">
+                        @if (Model.Customer is not null && Model.Customer.EligibleBalance < 100m)
+                        {
+                            <li>The customer's eligible balance is below $100.</li>
+                        }
+                        @if (Model.Purchase.EligibleAmount < 15m)
+                        {
+                            <li>Eligible goods total less than $15.</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form method="post" class="reward-decision-card">
+                <input type="hidden" asp-for="CustomerId" />
+                <input type="hidden" asp-for="PurchaseToken" />
+                <fieldset class="mb-3 reward-options">
+                    <legend class="h5">Use a Reward for This Purchase?</legend>
+                    <div class="form-check">
+                        <input asp-for="RedeemReward" class="form-check-input" type="radio" value="false" id="no-reward" />
+                        <label class="form-check-label" for="no-reward">No, Keep the Reward for a Future Purchase</label>
+                    </div>
+                    <div class="form-check">
+                        <input asp-for="RedeemReward" class="form-check-input" type="radio" value="true" id="use-reward" disabled="@(!Model.CanRedeemReward)" />
+                        <label class="form-check-label" for="use-reward">Yes, Apply a $15 Discount</label>
+                    </div>
+                </fieldset>
+
+                @if (Model.CanRedeemReward && Model.Purchase is not null)
+                {
+                    <div class="balance-explanation">
+                        <p>
+                            If you use the reward, the total will be <strong>@Model.TotalAmountIfAccepted.ToString("C")</strong>.<br />
+                            Otherwise, the total is <strong>@Model.Purchase.TotalAmount.ToString("C")</strong>.
+                        </p>
+                        <p>
+                            If the customer declines this reward, their new balance will be
+                            <strong>@Model.EligibleBalanceIfDeclined.ToString("C")</strong>.<br />
+                            If they accept, it will be <strong>@Model.EligibleBalanceIfAccepted.ToString("C")</strong>.
+                        </p>
+                    </div>
+                }
+                else if (Model.Purchase is not null)
+                {
+                    <p class="pay-total">Total to Pay: <strong>@Model.Purchase.TotalAmount.ToString("C")</strong></p>
+                }
+
+                <div class="checkout-actions">
+                    <button type="submit" class="btn btn-primary">Complete Purchase</button>
+                    <a asp-page="/CustomerSearch" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        }
+        else
+        {
+            <a asp-page="/CustomerSearch" class="btn btn-outline-secondary">Back to Customer Search</a>
+        }
+    </div>
+</div>

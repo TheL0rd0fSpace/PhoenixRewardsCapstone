@@ -1,0 +1,90 @@
+@page
+@model PhoenixRewards.Pages.CustomerSearchModel
+@{
+    ViewData["Title"] = "Customer Search";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10 customer-search-page">
+        <div class="page-heading">
+            <p class="eyebrow">Rewards Desk</p>
+            <h1 class="page-title">Customer Search</h1>
+            <p class="page-description">Search for an existing customer using one or more details. When you enter more than one, all entered details must match.</p>
+        </div>
+
+        <form method="post" asp-page-handler="Search" class="search-card mb-4">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="LastName" class="form-label">Last Name</label>
+                    <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="FirstName" class="form-label">First Name</label>
+                    <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label">Email</label>
+                    <input asp-for="Email" class="form-control" type="search" autocomplete="email" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                    <input asp-for="PhoneNumber" class="form-control" type="tel" autocomplete="tel" />
+                </div>
+            </div>
+            <div class="search-actions">
+                <button type="submit" class="btn btn-primary mt-3">Search Customers</button>
+            </div>
+        </form>
+
+        @if (Model.HasSearched)
+        {
+            <h2 class="h4 section-heading">Search Results</h2>
+            @if (Model.Results.Count == 0)
+            {
+                <p class="alert alert-info">No customers matched those details.</p>
+            }
+            else
+            {
+                <div class="table-responsive customer-results">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Customer</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Phone</th>
+                                <th scope="col" class="text-end">Eligible Balance</th>
+                                <th scope="col"><span class="visually-hidden">Select Customer</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var customer in Model.Results)
+                            {
+                                <tr>
+                                    <td>@customer.FirstName @customer.LastName</td>
+                                    <td>@(customer.Email ?? "-")</td>
+                                    <td>@(customer.PhoneNumber ?? "-")</td>
+                                    <td class="text-end">@customer.EligibleBalance.ToString("C")</td>
+                                    <td>
+                                        <form method="post" asp-page-handler="Select">
+                                            <input type="hidden" name="customerId" value="@customer.Id" />
+                                            <input type="hidden" asp-for="LastName" />
+                                            <input type="hidden" asp-for="FirstName" />
+                                            <input type="hidden" asp-for="Email" />
+                                            <input type="hidden" asp-for="PhoneNumber" />
+                                            <button type="submit" class="btn btn-outline-primary btn-sm">Select</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.HasMoreResults)
+                {
+                    <p class="text-muted">Showing the first 100 matches. Add more details to narrow the results.</p>
+                }
+            }
+        }
+    </div>
+</div>

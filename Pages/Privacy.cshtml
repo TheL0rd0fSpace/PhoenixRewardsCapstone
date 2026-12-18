@@ -1,0 +1,22 @@
+﻿@page
+@model PrivacyModel
+@{
+    ViewData["Title"] = "Privacy Policy";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="page-heading">
+            <p class="eyebrow">PhoenixRewards</p>
+            <h1 class="page-title">@ViewData["Title"]</h1>
+            <p class="page-description">How this demonstration prototype handles customer and transaction information.</p>
+        </div>
+
+        <section class="content-card" aria-labelledby="data-use-heading">
+            <h2 id="data-use-heading">Demonstration Data</h2>
+            <p>This prototype is intended for demonstration with fictional sample data. Customer records and aggregate purchase totals are stored in a local SQLite database. Simulated product line items are not retained in transaction history.</p>
+
+            <h2>Payment Information</h2>
+            <p>This prototype does not process payments. Do not enter real customer information or sensitive data.</p>
+        </section>
+    </div>
+</div>

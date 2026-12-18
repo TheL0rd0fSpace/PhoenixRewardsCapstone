@@ -1,0 +1,23 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="home-hero">
+    <section class="home-copy" aria-labelledby="home-heading">
+        <p class="eyebrow">Employee Rewards Console</p>
+        <h1 id="home-heading" class="page-title">Welcome to PhoenixRewards</h1>
+        <p class="page-description">Find a customer, review their eligible balance, and apply rewards during checkout.</p>
+        <a asp-page="/CustomerSearch" class="btn btn-primary">Find a Customer</a>
+    </section>
+
+    <aside class="home-reward-card" aria-label="Reward rules at a glance">
+        <p class="eyebrow">Reward Threshold</p>
+        <span class="home-reward-value">$100</span>
+        <p>For every $100 spent,<br />earn a $15 discount on a future purchase!*</p>
+        <div class="home-rule">
+            <p class="mb-0">*Restrictions apply.</p>
+        </div>
+    </aside>
+</div>

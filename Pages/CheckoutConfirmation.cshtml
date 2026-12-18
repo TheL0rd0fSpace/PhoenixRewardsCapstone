@@ -1,0 +1,46 @@
+@page
+@model PhoenixRewards.Pages.CheckoutConfirmationModel
+@{
+    ViewData["Title"] = "Purchase Complete";
+}
+
+@if (Model.Transaction is not null)
+{
+    <div class="row justify-content-center receipt-page">
+        <div class="col-lg-8">
+            <div class="page-heading">
+                <p class="eyebrow">Checkout Complete</p>
+                <h1 class="page-title">Purchase Complete</h1>
+            </div>
+
+            <section class="receipt-card" aria-labelledby="receipt-heading">
+                <div class="alert alert-success" role="status">
+                    The transaction was saved successfully.
+                </div>
+
+                <h2 id="receipt-heading" class="h4 section-heading">Receipt</h2>
+                <dl class="row receipt-list">
+                    <dt class="col-sm-6">Customer</dt>
+                    <dd class="col-sm-6">@Model.Transaction.Customer.FirstName @Model.Transaction.Customer.LastName</dd>
+
+                    <dt class="col-sm-6">Transaction Date</dt>
+                    <dd class="col-sm-6">@Model.Transaction.TransactionDateUtc.ToLocalTime().ToString("g")</dd>
+
+                    <dt class="col-sm-6">Total Before Discount</dt>
+                    <dd class="col-sm-6">@Model.Transaction.TotalAmount.ToString("C")</dd>
+
+                    <dt class="col-sm-6">Reward Discount</dt>
+                    <dd class="col-sm-6">@Model.Transaction.RewardDiscountAmount.ToString("C")</dd>
+
+                    <dt class="col-sm-6 receipt-total-label">Total Paid</dt>
+                    <dd class="col-sm-6 receipt-total-value">@((Model.Transaction.TotalAmount - Model.Transaction.RewardDiscountAmount).ToString("C"))</dd>
+
+                    <dt class="col-sm-6">New Balance</dt>
+                    <dd class="col-sm-6">@Model.Transaction.Customer.EligibleBalance.ToString("C")</dd>
+                </dl>
+
+                <a asp-page="/CustomerSearch" class="btn btn-primary mt-3">Start Next Checkout</a>
+            </section>
+        </div>
+    </div>
+}
